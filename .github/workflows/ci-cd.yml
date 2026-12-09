@@ -35,5 +35,5 @@ jobs:
           file: ./wisecow/Dockerfile
           push: true
           tags: |
-            bcthakuree2063/wisecow:latest
-            bcthakuree2063/wisecow:${{ github.sha }}
+           bijaychand/wisecow:latest
+            bijaychand/wisecow:${{ github.sha }}
