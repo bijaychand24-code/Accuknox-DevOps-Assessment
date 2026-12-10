@@ -35,5 +35,27 @@ jobs:
           file: ./wisecow/Dockerfile
           push: true
           tags: |
-           bijaychand/wisecow:latest
+            bijaychand/wisecow:latest
             bijaychand/wisecow:${{ github.sha }}
+
+  deploy:
+    name: Deploy to Minikube
+    needs: build-and-push
+    runs-on: self-hosted
+
+    steps:
+      - name: Pull Docker image
+        run: docker pull bijaychand/wisecow:${{ github.sha }}
+
+      - name: Load image into Minikube
+        run: minikube image load bijaychand/wisecow:${{ github.sha }}
+
+      - name: Update Kubernetes Deployment
+        run: |
+          kubectl set image deployment/wisecow \
+            wisecow=bijaychand/wisecow:${{ github.sha }}
+
+      - name: Verify Deployment
+        run: |
+          kubectl rollout status deployment/wisecow --timeout=120s
+          kubectl get pods
